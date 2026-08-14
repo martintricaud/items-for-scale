@@ -416,14 +416,14 @@ describe('the shipped articles', () => {
 	it('describe objects between a centimetre and ten metres across', () => {
 		for (const article of articles) {
 			for (const intrinsicWidth of [300, 900, 1400]) {
-				const mm = Article.realWidthMm(article, Extent.of(intrinsicWidth, 1));
+				const mm = Article.realExtentMm(article, Extent.of(intrinsicWidth, 1)).width;
 				expect(mm).toBeGreaterThan(0);
 				expect(Number.isFinite(mm)).toBe(true);
 			}
 		}
 
 		// At the intrinsic widths actually shipped, no article claims an absurd size.
-		const atNominal = articles.map((a) => Article.realWidthMm(a, Extent.of(1000, 1)));
+		const atNominal = articles.map((a) => Article.realExtentMm(a, Extent.of(1000, 1)).width);
 		expect(Math.min(...atNominal)).toBeGreaterThan(1);
 		expect(Math.max(...atNominal)).toBeLessThan(100_000);
 	});
@@ -431,7 +431,7 @@ describe('the shipped articles', () => {
 	it('render nothing for an article whose image has not loaded', () => {
 		const first = articles[0] ?? Article.absent;
 
-		expect(Article.realWidthMm(first, Extent.zero)).toBe(0);
+		expect(Article.realExtentMm(first, Extent.zero)).toEqual(Extent.zero);
 		// The factor is still the true-scale multiplier; it is the extent it scales
 		// that is zero, so an unmeasured image occupies nothing.
 		const drawn = Extent.scaled(

@@ -31,9 +31,11 @@ the result: the objects are true to the size the display reports about itself. O
 a typical laptop the error is around ten to twenty percent, so the bank card comes
 out close to a real one but not exactly.
 
-The caption reads the real width back out of the loaded image rather than from a
-second stored field, so a wrong `trueTenthScale` shows up as a wrong measurement
-instead of hiding behind a hard-coded label.
+The caption reads both real dimensions back out of the loaded image rather than
+from stored fields, so a wrong `trueTenthScale` shows up as a wrong measurement
+instead of hiding behind a hard-coded label. Only the width is recorded; the
+height follows from the image's aspect ratio, which is trustworthy because every
+image is cropped tight.
 
 ## The transition
 
@@ -149,13 +151,15 @@ has not loaded renders as an empty square rather than breaking the grid.
 
 ## The shipped images
 
-The seventy-three objects here are photographs from Wikimedia Commons. Those
+The sixty-eight objects here are photographs from Wikimedia Commons. Those
 under public domain or CC0 carry no attribution requirement; those under CC BY or
 CC BY-SA do, and their author is named in `public/articles/CREDITS.md`.
 
 They are meant to spread across epochs, domains and sizes rather than cluster: a
 trilobite and a Sumerian figure sit alongside a games console and a cement mixer,
-and the range runs from a 22 mm ball bearing to a 9.5 m truck. An earlier version
+and the range runs from a 22 mm ball bearing to a 9.5 m truck. They are shuffled
+rather than graded by size: a grid running smallest to largest gives the scale
+away before anything is clicked. An earlier version
 drew about sixty percent of its objects from retro computing, which is what the
 transparent-background categories on Commons happen to hold most of.
 

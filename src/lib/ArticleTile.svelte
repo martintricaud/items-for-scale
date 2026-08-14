@@ -1,11 +1,26 @@
 <script module lang="ts">
-	/** A real length, written the way a tape measure would read it. */
-	const formattedLength = (mm: number): string =>
-		mm >= 1000
-			? `${(mm / 1000).toFixed(2)} m`
-			: mm >= 10
-				? `${(mm / 10).toFixed(1)} cm`
-				: `${mm.toFixed(1)} mm`;
+	/** The unit a tape measure would read a length of this size in. */
+	const unitFor = (mm: number): { readonly per: number; readonly name: string } =>
+		mm >= 1000 ? { per: 1000, name: 'm' } : mm >= 10 ? { per: 10, name: 'cm' } : { per: 1, name: 'mm' };
+
+	/**
+	 * Both dimensions, in one unit chosen from the larger of the two, so a shape
+	 * like a pencil reads `17.5 × 0.8 cm` rather than mixing centimetres with
+	 * millimetres across the multiplication sign.
+	 */
+	const formattedExtent = (extent: Extent): string => {
+		const { per, name } = unitFor(Math.max(extent.width, extent.height));
+		const figure = (mm: number): string => (mm / per).toFixed(per === 1000 ? 2 : 1);
+		return `${figure(extent.width)} × ${figure(extent.height)} ${name}`;
+	};
+
+	/** The same, in words, for a screen reader that would read `×` as a letter. */
+	const spokenExtent = (extent: Extent): string => {
+		const { per, name } = unitFor(Math.max(extent.width, extent.height));
+		const spelled = { m: 'metres', cm: 'centimetres', mm: 'millimetres' }[name] ?? name;
+		const figure = (mm: number): string => (mm / per).toFixed(per === 1000 ? 2 : 1);
+		return `${figure(extent.width)} by ${figure(extent.height)} ${spelled}`;
+	};
 </script>
 
 <script lang="ts">
@@ -56,7 +71,7 @@
 	const fitting = $derived(
 		fittingMagnification(intrinsic, article.trueTenthScale, focusedCellSide),
 	);
-	const realWidth = $derived(Article.realWidthMm(article, intrinsic));
+	const realExtent = $derived(Article.realExtentMm(article, intrinsic));
 
 	const drawnTop = $derived(imageTop(drawn.height, cellSide, progress));
 </script>
@@ -65,7 +80,7 @@
 	class="tile"
 	class:engaged
 	type="button"
-	aria-label="{article.label}, {formattedLength(realWidth)} wide"
+	aria-label="{article.label}, {spokenExtent(realExtent)}"
 	onclick={() => onpick(fitting)}
 	onpointerenter={() => onhover(Hover.of(intrinsic, article.trueTenthScale))}
 	onfocus={() => onhover(Hover.of(intrinsic, article.trueTenthScale))}
@@ -82,7 +97,7 @@
 
 	<span class="caption" style:opacity={progress}>
 		<span>{article.label}</span>
-		<span class="measure">{formattedLength(realWidth)}</span>
+		<span class="measure">{formattedExtent(realExtent)}</span>
 	</span>
 </button>
 
@@ -149,7 +164,11 @@
 		padding: 0.6rem 0.75rem;
 		font-size: 0.75rem;
 		letter-spacing: 0.02em;
-		background: linear-gradient(color-mix(in oklab, var(--page) 88%, transparent), transparent);
+		/* Carries the caption over a dark object, which the removed gradient band
+		   used to do, without laying a shape across the top of the square. */
+		text-shadow:
+			0 0 3px var(--page),
+			0 0 7px var(--page);
 		pointer-events: none;
 	}
 
