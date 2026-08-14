@@ -81,6 +81,10 @@ square it is aiming at is still changing size.
 - Holding command replaces the pointer with a hand drawn at the scale of whatever
   it is over, which says how big that thing is before you click it. Released, the
   browser's own hand comes back.
+- No click ever leaves true-to-scale mode. Only the "Back to the grid" button, a
+  pinch inwards, and the Escape key do.
+- The grid stays a true grid throughout: every square is the same size and exactly
+  square at every frame, whatever the images inside them do.
 
 ## The cursor
 
@@ -102,10 +106,6 @@ the stepped silhouette sharp at any size where a scaled bitmap would blur.
 Its size is tweened rather than set, so moving between tiles eases instead of
 jumping, and the tween runs whether or not command is held, so the hand is already
 the right size the instant it appears.
-- No click ever leaves true-to-scale mode. Only the "Back to the grid" button, a
-  pinch inwards, and the Escape key do.
-- The grid stays a true grid throughout: every square is the same size and exactly
-  square at every frame, whatever the images inside them do.
 
 ## Naming conventions
 
@@ -149,9 +149,15 @@ has not loaded renders as an empty square rather than breaking the grid.
 
 ## The shipped images
 
-The sixty objects here are photographs from Wikimedia Commons, every one public
-domain or CC0, so none carries an attribution requirement or a share-alike
-condition. They are credited anyway in `public/articles/CREDITS.md`.
+The seventy-three objects here are photographs from Wikimedia Commons. Those
+under public domain or CC0 carry no attribution requirement; those under CC BY or
+CC BY-SA do, and their author is named in `public/articles/CREDITS.md`.
+
+They are meant to spread across epochs, domains and sizes rather than cluster: a
+trilobite and a Sumerian figure sit alongside a games console and a cement mixer,
+and the range runs from a 22 mm ball bearing to a 9.5 m truck. An earlier version
+drew about sixty percent of its objects from retro computing, which is what the
+transparent-background categories on Commons happen to hold most of.
 
 Every one is a photograph. No drawings, no clip art, no flat vector graphics: an
 illustration has no true size to be drawn at, only the size someone drew it.
