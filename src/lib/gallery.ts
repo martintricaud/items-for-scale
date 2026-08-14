@@ -32,6 +32,9 @@ const FOCUSED_FILL = 0.8;
 /** Fraction of a tile's side left clear around the image in browse mode. */
 const TILE_INSET = 0.09;
 
+/** Fraction of a tile's side the longest side of a picked article is scaled to. */
+const PICKED_FILL = 0.9;
+
 /**
  * Which article the gallery is focused on, and whether that focus is engaged.
  *
@@ -170,19 +173,24 @@ export const imageFactor = (
 	);
 
 /**
- * The magnification at which this article exactly fills its square.
+ * The magnification at which this article's longest side covers `PICKED_FILL` of
+ * its square.
  *
- * Compared against the magnification in force, it also answers whether the
- * article is currently clipped: a smaller value means the article overflows its
- * square today and would have to shrink to fit. Articles whose intrinsic size
- * has not been reported yet return infinity, which reads as "would not shrink
- * anything" and so leaves the grid alone.
+ * Picking an article sets the whole grid to this one magnification, so the
+ * picked article lands at a readable size whether it was overflowing its square
+ * or lost inside it, and every other article moves by the same factor. Values
+ * above the magnification in force enlarge the grid, values below shrink it.
+ *
+ * Articles whose intrinsic size the browser has not reported yet return
+ * infinity, which the caller reads as "no magnification to go to" and ignores.
  */
 export const fittingMagnification = (
 	intrinsic: Extent,
 	trueTenthScale: number,
 	cellSide: number,
 ): number => {
-	const fitted = Extent.containFactor(intrinsic, Extent.square(cellSide));
-	return fitted <= 0 || trueTenthScale <= 0 ? Number.POSITIVE_INFINITY : fitted / (trueTenthScale * 10);
+	const fitted = Extent.containFactor(intrinsic, Extent.square(cellSide * PICKED_FILL));
+	return fitted <= 0 || trueTenthScale <= 0
+		? Number.POSITIVE_INFINITY
+		: fitted / (trueTenthScale * 10);
 };

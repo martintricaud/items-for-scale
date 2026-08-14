@@ -99,10 +99,11 @@
 	}
 
 	/**
-	 * While true to scale, a click on a clipped article shrinks the whole grid by
-	 * the one factor that makes that article fit its square, and centres on it. No
-	 * click ever leaves true-to-scale mode; only the button, a pinch outwards, and
-	 * Escape do that.
+	 * While true to scale, a click on any article rescales the whole grid by the one
+	 * factor that brings that article to `PICKED_FILL` of its square, and centres on
+	 * it. One factor over every article means the sizes stay comparable however far
+	 * the grid has been rescaled. No click ever leaves true-to-scale mode; only the
+	 * button, a pinch inwards, and Escape do that.
 	 */
 	function pickArticle(index: number, fitting: number): void {
 		if (!focus.engaged) {
@@ -110,7 +111,9 @@
 			return;
 		}
 
-		if (fitting < magnification.target) void magnification.set(fitting, transition);
+		// Infinite when the image has not reported its intrinsic size, and there is
+		// no size to scale it to until it does.
+		if (Number.isFinite(fitting) && fitting > 0) void magnification.set(fitting, transition);
 		if (focus.index !== index) void engageArticle(index);
 	}
 

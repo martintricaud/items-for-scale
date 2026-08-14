@@ -220,24 +220,60 @@ describe('imageFactor', () => {
 });
 
 describe('fittingMagnification', () => {
-	it('is the magnification at which the article exactly fills its square', () => {
-		const intrinsic = Extent.of(520, 1272);
-		const trueTenthScale = 0.6032707;
-		const fitting = fittingMagnification(intrinsic, trueTenthScale, 720);
-		const drawn = Extent.scaled(intrinsic, imageFactor(intrinsic, trueTenthScale, 720, 1, fitting));
+	const PICKED_FILL = 0.9;
 
-		expect(Math.max(drawn.width, drawn.height)).toBeCloseTo(720, 6);
-		expect(drawn.width).toBeLessThanOrEqual(720 + 1e-6);
-		expect(drawn.height).toBeLessThanOrEqual(720 + 1e-6);
-	});
+	/** Whether the article overflows its square at physical size. */
+	const cases = [
+		{ what: 'an article clipped at physical size', intrinsic: Extent.of(520, 1272), scale: 0.6032707 },
+		{ what: 'an article that already fits', intrinsic: Extent.of(640, 404), scale: 0.0505512 },
+		{ what: 'an article far smaller than its square', intrinsic: Extent.of(330, 390), scale: 0.0251968 },
+	] as const;
 
-	it('is below 1 exactly when the article is clipped at physical size', () => {
-		// A door is far wider than the square; a bank card is not.
+	it.each(cases)(
+		'brings $what to nine tenths of the square along its longest side',
+		({ intrinsic, scale }) => {
+			const cellSide = 720;
+			const fitting = fittingMagnification(intrinsic, scale, cellSide);
+			const drawn = Extent.scaled(intrinsic, imageFactor(intrinsic, scale, cellSide, 1, fitting));
+
+			expect(Math.max(drawn.width, drawn.height)).toBeCloseTo(cellSide * PICKED_FILL, 6);
+			expect(drawn.width).toBeLessThanOrEqual(cellSide * PICKED_FILL + 1e-6);
+			expect(drawn.height).toBeLessThanOrEqual(cellSide * PICKED_FILL + 1e-6);
+		},
+	);
+
+	it('enlarges the grid for a small article and shrinks it for an oversized one', () => {
+		// A stamp is dwarfed by the square, so picking it magnifies everything.
+		expect(fittingMagnification(Extent.of(330, 390), 0.0251968, 720)).toBeGreaterThan(1);
+		// A door overflows it, so picking it pulls everything down.
 		expect(fittingMagnification(Extent.of(520, 1272), 0.6032707, 720)).toBeLessThan(1);
-		expect(fittingMagnification(Extent.of(640, 404), 0.0505512, 720)).toBeGreaterThan(1);
 	});
 
-	it('shrinks nothing when the intrinsic size or the scale is missing', () => {
+	it('keeps every article in proportion, whichever one is picked', () => {
+		const stamp = { intrinsic: Extent.of(330, 390), scale: 0.0251968 };
+		const door = { intrinsic: Extent.of(520, 1272), scale: 0.6032707 };
+
+		const widthsUnder = (magnification: number): number[] =>
+			[stamp, door].map(
+				(article) =>
+					Extent.scaled(
+						article.intrinsic,
+						imageFactor(article.intrinsic, article.scale, 720, 1, magnification),
+					).width,
+			);
+
+		const [stampByStamp = 0, doorByStamp = 0] = widthsUnder(
+			fittingMagnification(stamp.intrinsic, stamp.scale, 720),
+		);
+		const [stampByDoor = 0, doorByDoor = 0] = widthsUnder(
+			fittingMagnification(door.intrinsic, door.scale, 720),
+		);
+
+		expect(doorByStamp / stampByStamp).toBeCloseTo(doorByDoor / stampByDoor, 6);
+		expect(doorByStamp / stampByStamp).toBeCloseTo(830 / 22, 3);
+	});
+
+	it('reports no magnification when the intrinsic size or the scale is missing', () => {
 		expect(fittingMagnification(Extent.zero, 0.05, 720)).toBe(Number.POSITIVE_INFINITY);
 		expect(fittingMagnification(Extent.of(640, 404), 0, 720)).toBe(Number.POSITIVE_INFINITY);
 	});

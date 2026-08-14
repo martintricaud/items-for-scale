@@ -67,11 +67,13 @@ square it is aiming at is still changing size.
 
 ## Interaction
 
-- Clicking a square in the grid enters true-to-scale mode on it.
-- While true to scale, clicking a **clipped** object shrinks the whole grid by the
-  single factor that makes that object fit its square, and centres on it. Every
-  other object shrinks by the same factor, so the comparison between objects
-  survives. Clicking an object that already fits only recentres.
+- Clicking a square in the grid enters true-to-scale mode on it, at physical size.
+- While true to scale, clicking any object rescales the whole grid by the single
+  factor that brings that object's longest side to 90% of its square, and centres
+  on it. Every other object moves by the same factor, so picking the door pulls
+  everything down until the door fits, and picking the stamp blows everything up
+  until the stamp is legible. The objects stay in proportion to each other at
+  every magnification; only the relationship to physical size is given up.
 - No click ever leaves true-to-scale mode. Only the "Back to the grid" button, a
   pinch inwards, and the Escape key do.
 - The grid stays a true grid throughout: every square is the same size and exactly
