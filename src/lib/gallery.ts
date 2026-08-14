@@ -1,0 +1,188 @@
+import { clamp } from 'remeda';
+import { Extent, Offset, lerped } from './geometry';
+
+/**
+ * The layout math for the gallery, as pure functions of the viewport, the
+ * article count, and a single animation progress value.
+ *
+ * `progress` 0 is browse mode: tiles are laid out to fill the viewport width.
+ * `progress` 1 is true-to-scale mode: one tile fills `FOCUSED_FILL` of the
+ * viewport's shorter side, the focused tile sits at the viewport centre, and
+ * every image is drawn at the physical size of the object it depicts.
+ *
+ * Nothing here reads the DOM, so the whole layout is reproducible from its
+ * arguments alone.
+ */
+
+/** Outer margin of the grid in browse mode, in CSS pixels. */
+const GUTTER = 24;
+
+/** Space between tiles, in CSS pixels. Constant across both modes. */
+const GAP = 16;
+
+/** Tile side the column count aims for in browse mode, in CSS pixels. */
+const PREFERRED_TILE_SIDE = 220;
+
+const MIN_COLUMNS = 2;
+const MAX_COLUMNS = 6;
+
+/** Fraction of the viewport's shorter side that one tile occupies when focused. */
+const FOCUSED_FILL = 0.8;
+
+/** Fraction of a tile's side left clear around the image in browse mode. */
+const TILE_INSET = 0.09;
+
+/**
+ * Which article the gallery is focused on, and whether that focus is engaged.
+ *
+ * `index` survives disengagement so the exit animation keeps centring on the
+ * tile the user is leaving. `Focus.released` is the neutral value and the
+ * gallery's initial state.
+ */
+export type Focus = {
+	readonly index: number;
+	readonly engaged: boolean;
+};
+
+export const Focus = {
+	released: { index: 0, engaged: false } satisfies Focus as Focus,
+
+	engagedAt: (index: number): Focus => ({ index, engaged: true }),
+
+	releasedFrom: (focus: Focus): Focus => ({ index: focus.index, engaged: false }),
+} as const;
+
+/** Everything the gallery needs to place its tiles at one instant of the animation. */
+export type GalleryLayout = {
+	readonly columnCount: number;
+	readonly cellSide: number;
+	readonly gap: number;
+	/** Space between the scroll container's edge and the first tile. */
+	readonly padding: Offset;
+	/** Scroll offset at which the focused tile sits at the viewport's centre. */
+	readonly centeredOffset: Offset;
+};
+
+export const columnCount = (viewport: Extent, articleCount: number): number =>
+	clamp(Math.round((viewport.width - 2 * GUTTER) / PREFERRED_TILE_SIDE), {
+		min: MIN_COLUMNS,
+		max: Math.max(MIN_COLUMNS, Math.min(MAX_COLUMNS, articleCount)),
+	});
+
+/** Tile side in browse mode: columns divide the viewport width, gutters and gaps removed. */
+export const browsedCellSide = (viewport: Extent, columns: number): number =>
+	Math.max(0, (viewport.width - 2 * GUTTER - (columns - 1) * GAP) / columns);
+
+/**
+ * Tile side in true-to-scale mode. Taking the shorter viewport side keeps both
+ * paddings in `galleryLayout` positive for every viewport, so every tile in the
+ * grid is reachable by scrolling and none is centred outside the scroll range.
+ */
+export const focusedCellSide = (viewport: Extent): number =>
+	FOCUSED_FILL * Extent.shorterSide(viewport);
+
+export const galleryLayout = (
+	viewport: Extent,
+	articleCount: number,
+	focus: Focus,
+	progress: number,
+): GalleryLayout => {
+	const columns = columnCount(viewport, articleCount);
+	const focusedSide = focusedCellSide(viewport);
+	const browsedSide = browsedCellSide(viewport, columns);
+	const cellSide = lerped(browsedSide, focusedSide, progress);
+
+	// Browsing centres the whole block of rows in the viewport; focusing centres
+	// one square. Both are the same idea, so the two ends interpolate cleanly.
+	const rowCount = Math.ceil(articleCount / columns);
+	const browsedRowsSide = rowCount * browsedSide + (rowCount - 1) * GAP;
+	const padding = Offset.of(
+		lerped(GUTTER, (viewport.width - focusedSide) / 2, progress),
+		lerped(
+			Math.max(GUTTER, (viewport.height - browsedRowsSide) / 2),
+			(viewport.height - focusedSide) / 2,
+			progress,
+		),
+	);
+	const column = focus.index % columns;
+	const row = Math.floor(focus.index / columns);
+
+	return {
+		columnCount: columns,
+		cellSide,
+		gap: GAP,
+		padding,
+		centeredOffset: Offset.of(
+			padding.x + column * (cellSide + GAP) + cellSide / 2 - viewport.width / 2,
+			padding.y + row * (cellSide + GAP) + cellSide / 2 - viewport.height / 2,
+		),
+	};
+};
+
+/**
+ * Empty space added past the last tile so the container can actually reach
+ * `offset`.
+ *
+ * Mid-transition the grid has not finished growing, so the scroll range is still
+ * shorter than the offset that centres the focused tile, and the browser clamps
+ * the write. The tile then drifts away from the centre and snaps back when the
+ * grid catches up. Trailing space fixes that: it lengthens the scroll range
+ * without moving any tile, because tiles are laid out from the start edge.
+ */
+export const scrollSlack = (
+	viewport: Extent,
+	articleCount: number,
+	layout: GalleryLayout,
+	offset: Offset,
+): Offset => {
+	const rowCount = Math.ceil(articleCount / layout.columnCount);
+	const spanned = (tracks: number): number =>
+		tracks * layout.cellSide + Math.max(0, tracks - 1) * layout.gap;
+
+	return Offset.of(
+		Math.max(0, offset.x + viewport.width - 2 * layout.padding.x - spanned(layout.columnCount)),
+		Math.max(0, offset.y + viewport.height - 2 * layout.padding.y - spanned(rowCount)),
+	);
+};
+
+/**
+ * The factor an image's intrinsic size is multiplied by at this instant.
+ *
+ * At `progress` 0 the image is contained within its tile's inset box. At
+ * `progress` 1 it is drawn at ten times `trueTenthScale` times `magnification`,
+ * whether or not that overflows the tile.
+ *
+ * `magnification` is one common multiplier over every article, so it changes how
+ * much of the grid fits on screen without ever changing how the articles compare
+ * to each other. At `magnification` 1 each article is at its physical size.
+ */
+export const imageFactor = (
+	intrinsic: Extent,
+	trueTenthScale: number,
+	cellSide: number,
+	progress: number,
+	magnification: number,
+): number =>
+	lerped(
+		Extent.containFactor(intrinsic, Extent.square(cellSide * (1 - 2 * TILE_INSET))),
+		trueTenthScale * 10 * magnification,
+		progress,
+	);
+
+/**
+ * The magnification at which this article exactly fills its square.
+ *
+ * Compared against the magnification in force, it also answers whether the
+ * article is currently clipped: a smaller value means the article overflows its
+ * square today and would have to shrink to fit. Articles whose intrinsic size
+ * has not been reported yet return infinity, which reads as "would not shrink
+ * anything" and so leaves the grid alone.
+ */
+export const fittingMagnification = (
+	intrinsic: Extent,
+	trueTenthScale: number,
+	cellSide: number,
+): number => {
+	const fitted = Extent.containFactor(intrinsic, Extent.square(cellSide));
+	return fitted <= 0 || trueTenthScale <= 0 ? Number.POSITIVE_INFINITY : fitted / (trueTenthScale * 10);
+};

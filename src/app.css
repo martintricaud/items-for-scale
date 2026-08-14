@@ -1,0 +1,40 @@
+:root {
+	--page: #f7f4ee;
+	--ink: #1c1a17;
+	--ink-muted: #6f665a;
+	--rule: #d8cfc0;
+	--tile-surface: #efe9df;
+	--tile-surface-raised: #e6ded1;
+
+	color-scheme: light dark;
+	font-family: ui-sans-serif, system-ui, 'Helvetica Neue', Arial, sans-serif;
+	font-synthesis: none;
+	-webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--page: #14130f;
+		--ink: #ece6da;
+		--ink-muted: #948b7c;
+		--rule: #33302a;
+		--tile-surface: #1e1c17;
+		--tile-surface-raised: #27241d;
+	}
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	margin: 0;
+	block-size: 100%;
+	/* The gallery owns the only scroll container; the page itself never scrolls. */
+	overflow: hidden;
+	background: var(--page);
+	color: var(--ink);
+}

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="877" viewBox="0 0 620 877">
+  <path fill="#f7f4ee" d="M0 0 H620 V782 L528 877 H0 Z"/>
+  <rect x="150" y="148" width="422" height="2" fill="#cbbfa9"/>
+  <rect x="150" y="192" width="422" height="2" fill="#cbbfa9"/>
+  <rect x="150" y="236" width="422" height="2" fill="#cbbfa9"/>
+  <rect x="150" y="280" width="422" height="2" fill="#cbbfa9"/>
+  <rect x="150" y="324" width="422" height="2" fill="#cbbfa9"/>
+  <rect x="150" y="368" width="422" height="2" fill="#cbbfa9"/>
+  <rect x="150" y="412" width="422" height="2" fill="#cbbfa9"/>
+  <rect x="150" y="456" width="422" height="2" fill="#cbbfa9"/>
+  <rect x="150" y="500" width="422" height="2" fill="#cbbfa9"/>
+  <rect x="150" y="544" width="422" height="2" fill="#cbbfa9"/>
+  <rect x="150" y="588" width="422" height="2" fill="#cbbfa9"/>
+  <rect x="150" y="632" width="422" height="2" fill="#cbbfa9"/>
+  <rect x="150" y="676" width="422" height="2" fill="#cbbfa9"/>
+  <rect x="150" y="720" width="422" height="2" fill="#cbbfa9"/>
+  <rect x="96" y="0" width="3" height="877" fill="#b8493a"/>
+  <path fill="#e8e0d4" d="M620 782 L528 877 Q 606 854 620 782 Z"/>
+</svg>

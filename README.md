@@ -1,0 +1,121 @@
+# Grand Magasin
+
+A grid of everyday objects. Click one and the grid resizes every object to its real
+physical size, so a postage stamp stays a thumbnail while a door runs several
+screens wide.
+
+Built with Svelte 5, Vite and TypeScript under `strict`.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `pnpm dev` | Serves the app with hot reloading. |
+| `pnpm build` | Writes a static site to `dist/`. |
+| `pnpm check` | Type-checks the TypeScript and the Svelte components. |
+| `pnpm test` | Runs the layout and geometry tests. |
+
+## Scale
+
+Each entry in `src/lib/articles.ts` carries an image URL and a `trueTenthScale`:
+the factor its image's intrinsic size is multiplied by to reach one tenth of the
+object's real size. Ten times that factor therefore draws the object life size.
+
+The number belongs to the image file rather than to the object. Photograph the
+same chair at twice the resolution and the number halves, which is why it is
+stored per entry instead of being derived from a real-world measurement.
+
+Turning that into pixels relies on CSS fixing one inch at exactly 96 pixels. A
+display that is not 96 dpi, or a browser at anything other than 100% zoom, shifts
+the result: the objects are true to the size the display reports about itself. On
+a typical laptop the error is around ten to twenty percent, so the bank card comes
+out close to a real one but not exactly.
+
+The caption reads the real width back out of the loaded image rather than from a
+second stored field, so a wrong `trueTenthScale` shows up as a wrong measurement
+instead of hiding behind a hard-coded label.
+
+## The transition
+
+Entering true-to-scale mode changes three things at once, all driven from one
+`Tween` so they cannot drift apart:
+
+1. Every square grows until one square covers 80% of the viewport's shorter side.
+2. The container scrolls so the chosen square lands at the viewport centre.
+3. Every image grows from fitting its square to its real physical size, and is
+   clipped by its square if it no longer fits.
+
+Two details make that work, and both are load-bearing.
+
+**The grid carries half a viewport of padding at full scale.** With it, the scroll
+offset that centres a square is exactly `column * (side + gap)`, and the last
+square's centred offset is exactly the container's maximum scroll. Every square is
+therefore reachable and exactly centrable, with no clamping and no special case at
+the edges.
+
+**Trailing space is added past the last tile while the transition runs.**
+Mid-transition the grid has not finished growing, so the scroll range is still
+shorter than the offset that centres the focused square, and the browser clamps
+the write. Without the trailing space the focused square drifts off centre by
+around 70px and snaps back when the grid catches up. Space added *after* the last
+tile lengthens the scroll range without moving any tile, because tiles are laid
+out from the start edge. `scrollSlack` computes it, and it falls to zero on its
+own once the grid has settled.
+
+Native smooth scrolling cannot do this job: it aims at a fixed offset while the
+square it is aiming at is still changing size.
+
+## Interaction
+
+- Clicking a square in the grid enters true-to-scale mode on it.
+- While true to scale, clicking a **clipped** object shrinks the whole grid by the
+  single factor that makes that object fit its square, and centres on it. Every
+  other object shrinks by the same factor, so the comparison between objects
+  survives. Clicking an object that already fits only recentres.
+- No click ever leaves true-to-scale mode. Only the "Back to the grid" button, a
+  pinch inwards, and the Escape key do.
+- The grid stays a true grid throughout: every square is the same size and exactly
+  square at every frame, whatever the images inside them do.
+
+## Naming conventions
+
+Names are meant to be read for their grammar, so that the shape of a name tells
+you what kind of thing it is.
+
+| Form | Means | Examples |
+| --- | --- | --- |
+| Singular noun | A type. | `Article`, `Extent`, `Focus` |
+| The same identifier as the type | Its companion object: the neutral value plus total operations on that type. | `Extent.zero`, `Focus.released`, `Article.absent` |
+| Noun phrase, often a past participle plus a noun | A pure function or derived value, named for the value it returns. | `browsedCellSide`, `steeredOffset`, `containFactor` |
+| Infinitive verb plus the noun it acts on | A function that has an effect. | `engageArticle`, `releaseFocus`, `pickArticle` |
+| Plural noun | A collection of that element. | `articles` |
+
+Every type that can be absent has a companion object holding a meaningful neutral
+value, so functions over it are total and no call site needs a null check.
+`Extent.zero` is an element nobody has measured yet, and `Extent.containFactor`
+returns `0` for it rather than dividing by zero, which is what makes an image
+render at nothing until it loads instead of at `Infinity`. `Focus.released` keeps
+the index of the article it was last engaged on, so the exit animation still knows
+which square it is leaving.
+
+`tsconfig.app.json` turns on `noUncheckedIndexedAccess` for the same reason: it
+makes `articles[i]` return `Article | undefined`, so a lookup cannot be assumed to
+hit.
+
+## Your own photographs
+
+Drop the images in `public/articles/` and give each entry in
+`src/lib/articles.ts` a `trueTenthScale` of:
+
+```
+realWidthInMillimetres / imageWidthInPixels * 0.37795
+```
+
+The constant is `96 / 25.4 / 10`: pixels per millimetre, then a tenth of it.
+
+Nothing else needs to change. The intrinsic size is read from the loaded image, so
+photographs at any resolution and any aspect ratio work, and an entry whose image
+has not loaded renders as an empty square rather than breaking the grid.
+
+The twelve illustrations shipped here are drawn to their objects' real proportions
+and stand in for photographs.
