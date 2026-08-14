@@ -61,8 +61,8 @@ export const articles: readonly Article[] = [
 	{ id: 'airmens-medal', label: 'Airman\'s medal', imageUrl: 'articles/airmens-medal.webp', trueTenthScale: 0.0246798 },
 	// 40 mm wide, 1000 px intrinsic
 	{ id: 'cpu', label: 'Processor', imageUrl: 'articles/cpu.webp', trueTenthScale: 0.0151181 },
-	// 45 mm wide, 960 px intrinsic
-	{ id: 'dreamcast-vmu', label: 'Memory card display', imageUrl: 'articles/dreamcast-vmu.webp', trueTenthScale: 0.0177165 },
+	// 45 mm wide, 959 px intrinsic
+	{ id: 'dreamcast-vmu', label: 'Memory card display', imageUrl: 'articles/dreamcast-vmu.webp', trueTenthScale: 0.0177350 },
 	// 50 mm wide, 592 px intrinsic
 	{ id: 'mobile-phone', label: 'Mobile phone', imageUrl: 'articles/mobile-phone.webp', trueTenthScale: 0.0319217 },
 	// 60 mm wide, 236 px intrinsic
@@ -77,10 +77,12 @@ export const articles: readonly Article[] = [
 	{ id: 'medal', label: 'Prize medal', imageUrl: 'articles/medal.webp', trueTenthScale: 0.0257849 },
 	// 78 mm wide, 1014 px intrinsic
 	{ id: 'handheld-console', label: 'Handheld games console', imageUrl: 'articles/handheld-console.webp', trueTenthScale: 0.0290733 },
-	// 80 mm wide, 210 px intrinsic
-	{ id: 'apple', label: 'Apple', imageUrl: 'articles/apple.webp', trueTenthScale: 0.1439820 },
+	// 80 mm wide, 1400 px intrinsic
+	{ id: 'camera-bar', label: 'Camera bar', imageUrl: 'articles/camera-bar.webp', trueTenthScale: 0.0215973 },
 	// 110 mm wide, 1400 px intrinsic
 	{ id: 'mouse', label: 'Computer mouse', imageUrl: 'articles/mouse.webp', trueTenthScale: 0.0296963 },
+	// 110 mm wide, 1400 px intrinsic
+	{ id: 'porcelain-cup', label: 'Porcelain cup', imageUrl: 'articles/porcelain-cup.webp', trueTenthScale: 0.0296963 },
 	// 120 mm wide, 567 px intrinsic
 	{ id: 'compact-disc', label: 'Compact disc', imageUrl: 'articles/compact-disc.webp', trueTenthScale: 0.0799900 },
 	// 132 mm wide, 1400 px intrinsic
@@ -91,34 +93,46 @@ export const articles: readonly Article[] = [
 	{ id: 'camera-with-lens', label: 'Camera with lens', imageUrl: 'articles/camera-with-lens.webp', trueTenthScale: 0.0778454 },
 	// 149 mm wide, 1400 px intrinsic
 	{ id: 'folding-handheld', label: 'Folding handheld', imageUrl: 'articles/folding-handheld.webp', trueTenthScale: 0.0402250 },
-	// 150 mm wide, 808 px intrinsic
-	{ id: 'canteen', label: 'Army canteen', imageUrl: 'articles/canteen.webp', trueTenthScale: 0.0701645 },
+	// 150 mm wide, 832 px intrinsic
+	{ id: 'canteen', label: 'Army canteen', imageUrl: 'articles/canteen.webp', trueTenthScale: 0.0681405 },
 	// 152 mm wide, 1400 px intrinsic
 	{ id: 'game-controller', label: 'Game controller', imageUrl: 'articles/game-controller.webp', trueTenthScale: 0.0410349 },
-	// 160 mm wide, 1188 px intrinsic
-	{ id: 'gamepad', label: 'Gamepad', imageUrl: 'articles/gamepad.webp', trueTenthScale: 0.0509027 },
-	// 165 mm wide, 1344 px intrinsic
-	{ id: 'controller-with-screen', label: 'Controller with screen', imageUrl: 'articles/controller-with-screen.webp', trueTenthScale: 0.0464004 },
+	// 160 mm wide, 1185 px intrinsic
+	{ id: 'gamepad', label: 'Gamepad', imageUrl: 'articles/gamepad.webp', trueTenthScale: 0.0510316 },
+	// 165 mm wide, 1343 px intrinsic
+	{ id: 'controller-with-screen', label: 'Controller with screen', imageUrl: 'articles/controller-with-screen.webp', trueTenthScale: 0.0464350 },
+	// 167 mm wide, 1400 px intrinsic
+	{ id: 'micro-computer', label: 'Micro computer', imageUrl: 'articles/micro-computer.webp', trueTenthScale: 0.0450844 },
+	// 175 mm wide, 1268 px intrinsic
+	{ id: 'steering-wheel', label: 'Steering wheel', imageUrl: 'articles/steering-wheel.webp', trueTenthScale: 0.0521622 },
 	// 175 mm wide, 699 px intrinsic
 	{ id: 'seven-inch-single', label: '7-inch single', imageUrl: 'articles/seven-inch-single.webp', trueTenthScale: 0.0946234 },
 	// 175 mm wide, 984 px intrinsic
 	{ id: 'vinyl-single', label: 'Vinyl single', imageUrl: 'articles/vinyl-single.webp', trueTenthScale: 0.0672172 },
 	// 180 mm wide, 799 px intrinsic
 	{ id: 'mask', label: 'Mask', imageUrl: 'articles/mask.webp', trueTenthScale: 0.0851458 },
+	// 182 mm wide, 1146 px intrinsic
+	{ id: 'tower-console', label: 'Tower console', imageUrl: 'articles/tower-console.webp', trueTenthScale: 0.0600239 },
 	// 200 mm wide, 1400 px intrinsic
 	{ id: 'cartridge-console', label: 'Cartridge console', imageUrl: 'articles/cartridge-console.webp', trueTenthScale: 0.0539933 },
 	// 200 mm wide, 1400 px intrinsic
 	{ id: 'palmtop-computer', label: 'Palmtop computer', imageUrl: 'articles/palmtop-computer.webp', trueTenthScale: 0.0539933 },
-	// 200 mm wide, 519 px intrinsic
-	{ id: 'pincers', label: 'Pincers', imageUrl: 'articles/pincers.webp', trueTenthScale: 0.1456465 },
+	// 215 mm wide, 328 px intrinsic
+	{ id: 'violin', label: 'Violin', imageUrl: 'articles/violin.webp', trueTenthScale: 0.2477434 },
+	// 233 mm wide, 1400 px intrinsic
+	{ id: 'rubber-key-computer', label: 'Rubber-key computer', imageUrl: 'articles/rubber-key-computer.webp', trueTenthScale: 0.0629021 },
 	// 239 mm wide, 1400 px intrinsic
 	{ id: 'hybrid-console', label: 'Hybrid console', imageUrl: 'articles/hybrid-console.webp', trueTenthScale: 0.0645219 },
-	// 240 mm wide, 308 px intrinsic
-	{ id: 'basketball', label: 'Basketball', imageUrl: 'articles/basketball.webp', trueTenthScale: 0.2945086 },
-	// 260 mm wide, 796 px intrinsic
-	{ id: 'disc-console', label: 'Disc console', imageUrl: 'articles/disc-console.webp', trueTenthScale: 0.1234519 },
+	// 240 mm wide, 305 px intrinsic
+	{ id: 'basketball', label: 'Basketball', imageUrl: 'articles/basketball.webp', trueTenthScale: 0.2974054 },
+	// 250 mm wide, 1088 px intrinsic
+	{ id: 'headset-console', label: 'Headset console', imageUrl: 'articles/headset-console.webp', trueTenthScale: 0.0868458 },
+	// 260 mm wide, 793 px intrinsic
+	{ id: 'disc-console', label: 'Disc console', imageUrl: 'articles/disc-console.webp', trueTenthScale: 0.1239189 },
 	// 260 mm wide, 1400 px intrinsic
 	{ id: 'handheld-tv-console', label: 'Handheld console', imageUrl: 'articles/handheld-tv-console.webp', trueTenthScale: 0.0701912 },
+	// 260 mm wide, 1400 px intrinsic
+	{ id: 'grey-console', label: 'Grey console', imageUrl: 'articles/grey-console.webp', trueTenthScale: 0.0701912 },
 	// 280 mm wide, 1400 px intrinsic
 	{ id: 'home-console', label: 'Home console', imageUrl: 'articles/home-console.webp', trueTenthScale: 0.0755906 },
 	// 285 mm wide, 1400 px intrinsic
@@ -129,48 +143,34 @@ export const articles: readonly Article[] = [
 	{ id: 'portable-computer', label: 'Portable computer', imageUrl: 'articles/portable-computer.webp', trueTenthScale: 0.0793701 },
 	// 295 mm wide, 1400 px intrinsic
 	{ id: 'white-console', label: 'White console', imageUrl: 'articles/white-console.webp', trueTenthScale: 0.0796400 },
-	// 300 mm wide, 128 px intrinsic
-	{ id: 'wall-clock', label: 'Wall clock', imageUrl: 'articles/wall-clock.webp', trueTenthScale: 0.8858268 },
-	// 300 mm wide, 877 px intrinsic
-	{ id: 'greek-vase', label: 'Greek vase', imageUrl: 'articles/greek-vase.webp', trueTenthScale: 0.1292883 },
-	// 300 mm wide, 656 px intrinsic
-	{ id: 'bucket', label: 'Bucket', imageUrl: 'articles/bucket.webp', trueTenthScale: 0.1728442 },
 	// 300 mm wide, 1400 px intrinsic
 	{ id: 'arcade-stick', label: 'Arcade stick', imageUrl: 'articles/arcade-stick.webp', trueTenthScale: 0.0809899 },
-	// 301 mm wide, 1147 px intrinsic
-	{ id: 'tower-console', label: 'Tower console', imageUrl: 'articles/tower-console.webp', trueTenthScale: 0.0991838 },
+	// 320 mm wide, 670 px intrinsic
+	{ id: 'black-console', label: 'Black console', imageUrl: 'articles/black-console.webp', trueTenthScale: 0.1805147 },
 	// 330 mm wide, 1400 px intrinsic
 	{ id: 'turntable', label: 'Turntable', imageUrl: 'articles/turntable.webp', trueTenthScale: 0.0890889 },
 	// 340 mm wide, 1400 px intrinsic
 	{ id: 'wood-grain-console', label: 'Wood-grain console', imageUrl: 'articles/wood-grain-console.webp', trueTenthScale: 0.0917885 },
-	// 350 mm wide, 105 px intrinsic
-	{ id: 'amphora', label: 'Amphora', imageUrl: 'articles/amphora.webp', trueTenthScale: 1.2598425 },
-	// 350 mm wide, 1242 px intrinsic
-	{ id: 'hatchet', label: 'Hatchet', imageUrl: 'articles/hatchet.webp', trueTenthScale: 0.1065084 },
-	// 350 mm wide, 1400 px intrinsic
-	{ id: 'ladle', label: 'Ladle', imageUrl: 'articles/ladle.webp', trueTenthScale: 0.0944882 },
 	// 350 mm wide, 1400 px intrinsic
 	{ id: 'console-with-keypad', label: 'Console with keypad', imageUrl: 'articles/console-with-keypad.webp', trueTenthScale: 0.0944882 },
 	// 400 mm wide, 1389 px intrinsic
 	{ id: 'all-in-one-computer', label: 'All-in-one computer', imageUrl: 'articles/all-in-one-computer.webp', trueTenthScale: 0.1088417 },
 	// 400 mm wide, 1055 px intrinsic
 	{ id: 'monitor', label: 'Monitor', imageUrl: 'articles/monitor.webp', trueTenthScale: 0.1432996 },
-	// 400 mm wide, 930 px intrinsic
-	{ id: 'mill', label: 'Bench mill', imageUrl: 'articles/mill.webp', trueTenthScale: 0.1625603 },
 	// 404 mm wide, 1400 px intrinsic
 	{ id: 'home-computer', label: 'Home computer', imageUrl: 'articles/home-computer.webp', trueTenthScale: 0.1090664 },
 	// 440 mm wide, 1400 px intrinsic
 	{ id: 'keyboard', label: 'Keyboard', imageUrl: 'articles/keyboard.webp', trueTenthScale: 0.1187852 },
-	// 450 mm wide, 134 px intrinsic
-	{ id: 'tuba', label: 'Tuba', imageUrl: 'articles/tuba.webp', trueTenthScale: 1.2692443 },
-	// 500 mm wide, 1400 px intrinsic
-	{ id: 'crossbow', label: 'Crossbow', imageUrl: 'articles/crossbow.webp', trueTenthScale: 0.1349831 },
 	// 500 mm wide, 266 px intrinsic
 	{ id: 'cash-register', label: 'Cash register', imageUrl: 'articles/cash-register.webp', trueTenthScale: 0.7104375 },
-	// 950 mm wide, 633 px intrinsic
-	{ id: 'harp', label: 'Concert harp', imageUrl: 'articles/harp.webp', trueTenthScale: 0.5672277 },
-	// 1.1 m wide, 1400 px intrinsic
-	{ id: 'forklift', label: 'Forklift', imageUrl: 'articles/forklift.webp', trueTenthScale: 0.2969629 },
-	// 4.9 m wide, 882 px intrinsic
-	{ id: 'car', label: 'Car', imageUrl: 'articles/car.webp', trueTenthScale: 2.0997375 },
+	// 850 mm wide, 633 px intrinsic
+	{ id: 'harp', label: 'Concert harp', imageUrl: 'articles/harp.webp', trueTenthScale: 0.5075195 },
+	// 890 mm wide, 1400 px intrinsic
+	{ id: 'crossbow', label: 'Crossbow', imageUrl: 'articles/crossbow.webp', trueTenthScale: 0.2402700 },
+	// 1.8 m wide, 217 px intrinsic
+	{ id: 'beach-umbrella', label: 'Beach umbrella', imageUrl: 'articles/beach-umbrella.webp', trueTenthScale: 3.1350920 },
+	// 3.5 m wide, 1400 px intrinsic
+	{ id: 'forklift', label: 'Forklift', imageUrl: 'articles/forklift.webp', trueTenthScale: 0.9448819 },
+	// 6 m wide, 1400 px intrinsic
+	{ id: 'traction-engine', label: 'Traction engine', imageUrl: 'articles/traction-engine.webp', trueTenthScale: 1.6197975 },
 ];

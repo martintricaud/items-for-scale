@@ -126,15 +126,38 @@ The sixty objects here are photographs from Wikimedia Commons, every one public
 domain or CC0, so none carries an attribution requirement or a share-alike
 condition. They are credited anyway in `public/articles/CREDITS.md`.
 
-Each was cropped to its alpha bounding box before `trueTenthScale` was computed.
-That step is what makes the scale honest: once the transparent margin is gone, the
-image's width *is* the object's width, and no separate record of how much padding
-surrounded the object is needed. They are re-encoded as WebP because a 1400px PNG
-carrying an alpha channel runs to megabytes, which is not something to commit sixty
-times over.
+Every one is a photograph. No drawings, no clip art, no flat vector graphics: an
+illustration has no true size to be drawn at, only the size someone drew it.
+
+Each is cropped so that its first row, last row, first column and last column all
+contain a visible pixel. That step is what makes the scale honest: once the margin
+is gone, the image's width *is* the object's width, and no separate record of how
+much padding surrounded the object is needed. Any breathing room around an object
+belongs to the cell, which owns it through `TILE_INSET` and `GROUND_INSET`.
+
+"Visible" there means an alpha of at least 12 of 255. Cropping at any alpha above
+zero is not enough, because a soft drop shadow or an anti-aliased halo holds the
+bounding box open with pixels nobody can see. That margin is not harmless: it
+shrinks the object against the width assigned to it, and it holds the object off
+the shelf line the gallery stands it on. The crop is retaken after downscaling,
+since resampling spreads an edge across new pixels that fall below the threshold.
+
+Files are re-encoded as WebP because a 1400px PNG carrying an alpha channel runs to
+megabytes, which is not something to commit sixty times over.
+
+Only the width is recorded. The height follows from the cropped image's aspect
+ratio, which is trustworthy only because the crop is tight on all four sides.
+Recording both would over-determine the scale, since the gallery applies one
+uniform factor and could not represent a height that disagreed with width times
+aspect.
+
+The implied height is worth reading back as a check on the width. A forklift that
+came out 1.10 m wide and 0.60 m tall was the give-away that its width had been
+recorded as its track width while the photograph shows it side on, where the
+horizontal extent is its length. The same error was in the crossbow.
 
 The sizes are nominal for a representative example of each object, not measurements
 of the particular specimen photographed. Where a published specification exists, it
-was used: a compact disc is 120 mm, a bank card 85.6 mm, an AM4 processor 40 mm.
+was used: a compact disc is 120 mm, an AM4 processor 40 mm, a basketball 240 mm.
 Elsewhere the figure is a reasonable size for the object, so the caption should be
 read as "an object of this kind is about this big".
