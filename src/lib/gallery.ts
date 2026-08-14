@@ -1,5 +1,5 @@
 import { clamp } from 'remeda';
-import { Extent, Offset, lerped } from './geometry';
+import { CSS_PIXELS_PER_MM, Extent, Offset, lerped } from './geometry';
 
 /**
  * The layout math for the gallery, as pure functions of the viewport, the
@@ -200,6 +200,74 @@ export const imageTop = (drawnHeight: number, cellSide: number, progress: number
 		cellSide * (1 - GROUND_INSET) - drawnHeight,
 		progress,
 	);
+
+/** Width of a hand across the knuckles, in millimetres. The cursor draws one. */
+export const HAND_WIDTH_MM = 95;
+
+/**
+ * The pointing-hand cursor, taken from the public-domain
+ * `Mouse-cursor-hand-pointer.svg` on Wikimedia Commons and reduced to the hand,
+ * which the original draws alongside an arrow.
+ * https://commons.wikimedia.org/wiki/File:Mouse-cursor-hand-pointer.svg
+ *
+ * Its outline steps along whole units, so drawing it with `shape-rendering:
+ * crispEdges` keeps the stepped silhouette people read as a cursor at any size,
+ * where a scaled bitmap would blur.
+ */
+export const HAND_OUTLINE_PATH =
+	'M19 1h2v1h1v4h2v1h3v1h2v1h1v1h1v7h-1v3h-1v3H19v-3h-1v-2h-1v-2h-1v-2h-1v-1h-1v-3h3v1h1V2h1';
+
+export const HAND_FILL_PATH =
+	'M21 2v9h1V7h2v4h1V8h2v4h1V9h1v1h1v7h-1v3h-1v2h-8v-2h-1v-2h-1v-2h-1v-2h-1v-1h-1v-2h2v1h1v1h1V2';
+
+/** The hand's box within the original drawing, measured from the rendered paths. */
+export const HAND_VIEW_BOX = '14 1 17 22';
+export const HAND_GRID = Extent.of(17, 22);
+
+/** The index fingertip, in grid units from the box's top-left, to sit under the pointer. */
+export const HAND_FINGERTIP = Offset.of(6, 0);
+
+/**
+ * What the cursor is currently over. `Hover.none` is the neutral: nothing under
+ * the pointer, which `pixelsPerMillimetre` reports as a scale of zero and so
+ * draws no hand at all.
+ */
+export type Hover = {
+	readonly intrinsic: Extent;
+	readonly trueTenthScale: number;
+};
+
+export const Hover = {
+	none: { intrinsic: Extent.zero, trueTenthScale: 0 } satisfies Hover as Hover,
+
+	of: (intrinsic: Extent, trueTenthScale: number): Hover => ({ intrinsic, trueTenthScale }),
+} as const;
+
+/**
+ * How many CSS pixels one millimetre of the hovered article currently occupies.
+ *
+ * This is what sizes the cursor. True to scale it comes to
+ * `CSS_PIXELS_PER_MM * magnification` whatever is hovered, because every article
+ * shares one magnification there, so the hand keeps one size as it moves and
+ * changes only when a pick rescales the grid. Browsing, each article is fitted to
+ * its square on its own terms, so the hand takes the scale of whatever it is over:
+ * huge above a postage stamp shown at tile size, a few pixels above a traction
+ * engine shown at the same tile size.
+ *
+ * `0` when nothing is hovered, and the article's intrinsic size cancels out, so
+ * the result depends only on how much the article has been scaled.
+ */
+export const pixelsPerMillimetre = (
+	hover: Hover,
+	cellSide: number,
+	progress: number,
+	magnification: number,
+): number =>
+	hover.trueTenthScale <= 0
+		? 0
+		: (imageFactor(hover.intrinsic, hover.trueTenthScale, cellSide, progress, magnification) *
+				CSS_PIXELS_PER_MM) /
+			(hover.trueTenthScale * 10);
 
 /**
  * The magnification that brings this article's longest side to the smaller of its

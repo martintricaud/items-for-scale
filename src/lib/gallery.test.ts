@@ -7,9 +7,11 @@ import {
 	columnCount,
 	fittingMagnification,
 	focusedCellSide,
+	Hover,
 	galleryLayout,
 	imageFactor,
 	imageTop,
+	pixelsPerMillimetre,
 	scrollSlack,
 } from './gallery';
 import { CSS_PIXELS_PER_MM, Extent, Offset } from './geometry';
@@ -251,6 +253,41 @@ describe('imageTop', () => {
 		const top = imageTop(picked, CELL_SIDE, 1);
 
 		expect(top).toBeCloseTo(CELL_SIDE - top - picked, 9);
+	});
+});
+
+describe('pixelsPerMillimetre', () => {
+	const stamp = Hover.of(Extent.of(330, 390), 0.0251968);
+	const engine = Hover.of(Extent.of(1400, 1059), 1.5232);
+
+	it('draws no hand when nothing is hovered', () => {
+		expect(pixelsPerMillimetre(Hover.none, 720, 0, 1)).toBe(0);
+		expect(pixelsPerMillimetre(Hover.none, 720, 1, 1)).toBe(0);
+	});
+
+	/** True to scale every article shares one magnification, so the hand holds still. */
+	it('is the same for every article once true to scale', () => {
+		for (const magnification of [1, 0.5, 0.08]) {
+			expect(pixelsPerMillimetre(stamp, 720, 1, magnification)).toBeCloseTo(
+				CSS_PIXELS_PER_MM * magnification,
+				9,
+			);
+			expect(pixelsPerMillimetre(engine, 720, 1, magnification)).toBeCloseTo(
+				CSS_PIXELS_PER_MM * magnification,
+				9,
+			);
+		}
+	});
+
+	/** Browsing, each article is fitted to its square on its own terms. */
+	it('takes the scale of whatever is hovered while browsing', () => {
+		const overStamp = pixelsPerMillimetre(stamp, 220, 0, 1);
+		const overEngine = pixelsPerMillimetre(engine, 220, 0, 1);
+
+		expect(overStamp).toBeGreaterThan(overEngine);
+		// A stamp shown at tile size is enlarged, an engine shown at tile size shrunk.
+		expect(overStamp).toBeGreaterThan(CSS_PIXELS_PER_MM);
+		expect(overEngine).toBeLessThan(CSS_PIXELS_PER_MM);
 	});
 });
 

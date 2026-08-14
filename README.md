@@ -78,6 +78,30 @@ square it is aiming at is still changing size.
 - A picked object is therefore never clipped. That rule holds on the way in as
   well: entering at physical size unconditionally would hand a reader a clipped
   6-metre traction engine before they had asked to zoom into anything.
+- Holding command replaces the pointer with a hand drawn at the scale of whatever
+  it is over, which says how big that thing is before you click it. Released, the
+  browser's own hand comes back.
+
+## The cursor
+
+The hand is sized by the one rule the objects follow: `handWidthInMm × the pixels
+per millimetre currently in force where it points`. That single line covers both
+modes without a special case. True to scale, every object shares one
+magnification, so the hand holds one size as it moves and changes only when a pick
+rescales the grid. Browsing, each object is fitted to its square on its own terms,
+so the hand takes the scale of whatever it is over: it fills the screen above a
+10 mm trimmer potentiometer shown at tile size, and shrinks to three pixels above a
+traction engine shown at the same tile size.
+
+The drawing is the hand from the public-domain
+[`Mouse-cursor-hand-pointer.svg`](https://commons.wikimedia.org/wiki/File:Mouse-cursor-hand-pointer.svg)
+on Wikimedia Commons, reduced to the hand, which the original draws beside an
+arrow. Its outline steps along whole units, so `shape-rendering: crispEdges` keeps
+the stepped silhouette sharp at any size where a scaled bitmap would blur.
+
+Its size is tweened rather than set, so moving between tiles eases instead of
+jumping, and the tween runs whether or not command is held, so the hand is already
+the right size the instant it appears.
 - No click ever leaves true-to-scale mode. Only the "Back to the grid" button, a
   pinch inwards, and the Escape key do.
 - The grid stays a true grid throughout: every square is the same size and exactly

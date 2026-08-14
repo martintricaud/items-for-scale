@@ -10,7 +10,7 @@
 
 <script lang="ts">
 	import { Article } from './articles';
-	import { fittingMagnification, imageFactor, imageTop } from './gallery';
+	import { Hover, fittingMagnification, imageFactor, imageTop } from './gallery';
 	import { Extent } from './geometry';
 
 	let {
@@ -21,6 +21,7 @@
 		magnification,
 		engaged,
 		onpick,
+		onhover,
 	}: {
 		article: Article;
 		/** The square's side right now, which is mid-transition for most of a transition. */
@@ -32,6 +33,8 @@
 		engaged: boolean;
 		/** Receives the magnification this article would need to fit its square. */
 		onpick: (fitting: number) => void;
+		/** Reports what the pointer is over, so the cursor can take this article's scale. */
+		onhover: (hover: Hover) => void;
 	} = $props();
 
 	/** Both stay 0 until the image loads, which `Extent.containFactor` reads as "nothing to draw". */
@@ -64,6 +67,8 @@
 	type="button"
 	aria-label="{article.label}, {formattedLength(realWidth)} wide"
 	onclick={() => onpick(fitting)}
+	onpointerenter={() => onhover(Hover.of(intrinsic, article.trueTenthScale))}
+	onfocus={() => onhover(Hover.of(intrinsic, article.trueTenthScale))}
 >
 	<img
 		src={article.imageUrl}
@@ -99,7 +104,8 @@
 		overflow: hidden;
 		background: var(--tile-surface);
 		color: inherit;
-		cursor: pointer;
+		/* `none` while the gallery is drawing its own hand, otherwise the browser's. */
+		cursor: var(--tile-cursor, pointer);
 		transition: background-color 240ms ease;
 	}
 

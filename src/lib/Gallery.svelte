@@ -2,9 +2,22 @@
 	import { cubicOut } from 'svelte/easing';
 	import { Tween } from 'svelte/motion';
 	import { MediaQuery } from 'svelte/reactivity';
+	import { PressedKeys } from 'runed';
 	import ArticleTile from './ArticleTile.svelte';
 	import { articles } from './articles';
-	import { Focus, galleryLayout, scrollSlack } from './gallery';
+	import {
+		Focus,
+		HAND_FILL_PATH,
+		HAND_FINGERTIP,
+		HAND_GRID,
+		HAND_OUTLINE_PATH,
+		HAND_VIEW_BOX,
+		HAND_WIDTH_MM,
+		Hover,
+		galleryLayout,
+		pixelsPerMillimetre,
+		scrollSlack,
+	} from './gallery';
 	import { Extent, Offset } from './geometry';
 
 	const TRANSITION_MS = 720;
@@ -41,6 +54,26 @@
 	const browsedLayout = $derived(galleryLayout(viewport, articles.length, focus, 0));
 	const focusedLayout = $derived(galleryLayout(viewport, articles.length, focus, 1));
 	const steeredOffset = $derived(Offset.lerped(browsedAnchor, focusedAnchor, progress.current));
+
+	/**
+	 * Holding command replaces the pointer with a hand drawn at the scale of
+	 * whatever it is over, which says how big that thing is before you click it.
+	 * Released, the browser's own hand comes back and the gallery behaves normally.
+	 */
+	const keys = new PressedKeys();
+	const measuring = $derived(keys.has('meta'));
+
+	let hover = $state(Hover.none);
+	let pointer = $state(Offset.zero);
+
+	/**
+	 * Tracked whether or not command is held, so the hand is already the right size
+	 * the instant it appears, and so moving between tiles eases rather than jumps.
+	 */
+	const handScale = Tween.of(
+		() => pixelsPerMillimetre(hover, layout.cellSide, progress.current, magnification.current),
+		{ duration: 200, easing: cubicOut },
+	);
 	const slack = $derived(scrollSlack(viewport, articles.length, layout, steeredOffset));
 
 	/**
@@ -182,13 +215,16 @@
 <div
 	class="scroller"
 	class:engaged={focus.engaged}
+	class:measuring
 	bind:this={scroller}
+	onpointerleave={() => (hover = Hover.none)}
 	role="group"
 	aria-label="Objects, ordered by size"
 	onwheel={handleWheel}
 	ontouchstart={handleTouchStart}
 	ontouchmove={handleTouchMove}
 	ontouchend={() => (pinchSpread = 0)}
+	onpointermove={(event) => (pointer = Offset.of(event.clientX, event.clientY))}
 	style:--cell-side="{layout.cellSide}px"
 	style:--gap="{layout.gap}px"
 	style:--pad-x="{layout.padding.x}px"
@@ -207,10 +243,35 @@
 				magnification={magnification.current}
 				engaged={focus.engaged && focus.index === index}
 				onpick={(fitting) => pickArticle(index, fitting)}
+				onhover={(next) => (hover = next)}
 			/>
 		{/each}
 	</div>
 </div>
+
+<!--
+	The cursor. Its viewBox is measured in millimetres, so one viewBox unit is one
+	millimetre of real hand and the whole thing scales by `handScale` alone. The
+	fingertip sits at (36, 4), which is subtracted so it lands on the pointer.
+-->
+{#if measuring && handScale.current > 0}
+	{@const handWidth = HAND_WIDTH_MM * handScale.current}
+	{@const unit = handWidth / HAND_GRID.width}
+	<svg
+		class="hand"
+		width={handWidth}
+		height={HAND_GRID.height * unit}
+		viewBox={HAND_VIEW_BOX}
+		aria-hidden="true"
+		shape-rendering="crispEdges"
+		style:left="{pointer.x}px"
+		style:top="{pointer.y}px"
+		style:translate="{-HAND_FINGERTIP.x * unit}px {-HAND_FINGERTIP.y * unit}px"
+	>
+		<path d={HAND_OUTLINE_PATH} fill="#111" />
+		<path d={HAND_FILL_PATH} fill="#fff" />
+	</svg>
+{/if}
 
 <header style:opacity={1 - progress.current} style:pointer-events={focus.engaged ? 'none' : 'auto'}>
 	<h1>Grand Magasin</h1>
@@ -235,6 +296,12 @@
 		overscroll-behavior: contain;
 		/* Panning stays with the container; pinching is handled in script. */
 		touch-action: pan-x pan-y;
+	}
+
+	/* Read by ArticleTile, so the tiles give up the browser's hand only while the
+	   gallery is drawing its own. */
+	.scroller.measuring {
+		--tile-cursor: none;
 	}
 
 	/*
@@ -292,5 +359,14 @@
 
 	.release:hover {
 		background: var(--tile-surface-raised);
+	}
+
+	.hand {
+		position: fixed;
+		inset-block-start: 0;
+		inset-inline-start: 0;
+		/* It must never intercept the pointer, or it would hover itself. */
+		pointer-events: none;
+		z-index: 10;
 	}
 </style>
