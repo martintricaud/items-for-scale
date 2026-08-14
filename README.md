@@ -69,11 +69,12 @@ square it is aiming at is still changing size.
 
 - Clicking a square in the grid enters true-to-scale mode on it, at physical size.
 - While true to scale, clicking any object rescales the whole grid by the single
-  factor that brings that object's longest side to 90% of its square, and centres
-  on it. Every other object moves by the same factor, so picking the door pulls
-  everything down until the door fits, and picking the stamp blows everything up
-  until the stamp is legible. The objects stay in proportion to each other at
-  every magnification; only the relationship to physical size is given up.
+  factor that brings that object's longest side to the smaller of its physical
+  length and 90% of its square, and centres on it. Every other object moves by the
+  same factor. Physical size is the ceiling, so picking never magnifies past life
+  size: picking the door pulls the whole grid down until the door fits, and
+  picking anything that already fits returns the grid to physical size. The
+  objects stay in proportion to each other at every magnification.
 - No click ever leaves true-to-scale mode. Only the "Back to the grid" button, a
   pinch inwards, and the Escape key do.
 - The grid stays a true grid throughout: every square is the same size and exactly

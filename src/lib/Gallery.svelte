@@ -100,10 +100,11 @@
 
 	/**
 	 * While true to scale, a click on any article rescales the whole grid by the one
-	 * factor that brings that article to `PICKED_FILL` of its square, and centres on
-	 * it. One factor over every article means the sizes stay comparable however far
-	 * the grid has been rescaled. No click ever leaves true-to-scale mode; only the
-	 * button, a pinch inwards, and Escape do that.
+	 * factor that brings that article to the smaller of its physical size and
+	 * `PICKED_FILL` of its square, and centres on it. One factor over every article
+	 * means the sizes stay comparable however far the grid has been rescaled. No
+	 * click ever leaves true-to-scale mode; only the button, a pinch inwards, and
+	 * Escape do that.
 	 */
 	function pickArticle(index: number, fitting: number): void {
 		if (!focus.engaged) {

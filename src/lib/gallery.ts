@@ -32,7 +32,7 @@ const FOCUSED_FILL = 0.8;
 /** Fraction of a tile's side left clear around the image in browse mode. */
 const TILE_INSET = 0.09;
 
-/** Fraction of a tile's side the longest side of a picked article is scaled to. */
+/** The most of a tile's side the longest side of a picked article may cover. */
 const PICKED_FILL = 0.9;
 
 /**
@@ -173,16 +173,18 @@ export const imageFactor = (
 	);
 
 /**
- * The magnification at which this article's longest side covers `PICKED_FILL` of
- * its square.
+ * The magnification that brings this article's longest side to the smaller of its
+ * physical length and `PICKED_FILL` of its square.
  *
- * Picking an article sets the whole grid to this one magnification, so the
- * picked article lands at a readable size whether it was overflowing its square
- * or lost inside it, and every other article moves by the same factor. Values
- * above the magnification in force enlarge the grid, values below shrink it.
+ * Picking an article sets the whole grid to this one magnification, and every
+ * other article moves by the same factor. The physical length is the ceiling, so
+ * picking never magnifies past life size: an article that already fits its square
+ * returns 1, which is a return to physical size from wherever the grid had been
+ * rescaled to. Only an article too big for its square returns less than 1, enough
+ * to bring it inside.
  *
- * Articles whose intrinsic size the browser has not reported yet return
- * infinity, which the caller reads as "no magnification to go to" and ignores.
+ * Articles whose intrinsic size the browser has not reported yet return infinity,
+ * which the caller reads as "no magnification to go to" and ignores.
  */
 export const fittingMagnification = (
 	intrinsic: Extent,
@@ -192,5 +194,5 @@ export const fittingMagnification = (
 	const fitted = Extent.containFactor(intrinsic, Extent.square(cellSide * PICKED_FILL));
 	return fitted <= 0 || trueTenthScale <= 0
 		? Number.POSITIVE_INFINITY
-		: fitted / (trueTenthScale * 10);
+		: Math.min(1, fitted / (trueTenthScale * 10));
 };

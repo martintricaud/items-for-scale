@@ -221,32 +221,53 @@ describe('imageFactor', () => {
 
 describe('fittingMagnification', () => {
 	const PICKED_FILL = 0.9;
+	const CELL_SIDE = 720;
 
-	/** Whether the article overflows its square at physical size. */
+	const longestSideAt = (intrinsic: Extent, scale: number, magnification: number): number => {
+		const drawn = Extent.scaled(
+			intrinsic,
+			imageFactor(intrinsic, scale, CELL_SIDE, 1, magnification),
+		);
+		return Math.max(drawn.width, drawn.height);
+	};
+
 	const cases = [
-		{ what: 'an article clipped at physical size', intrinsic: Extent.of(520, 1272), scale: 0.6032707 },
-		{ what: 'an article that already fits', intrinsic: Extent.of(640, 404), scale: 0.0505512 },
-		{ what: 'an article far smaller than its square', intrinsic: Extent.of(330, 390), scale: 0.0251968 },
+		{ what: 'a door, far too big for its square', intrinsic: Extent.of(520, 1272), scale: 0.6032707 },
+		{ what: 'an A4 sheet, a little too big', intrinsic: Extent.of(620, 877), scale: 0.1280163 },
+		{ what: 'a bank card, comfortably inside', intrinsic: Extent.of(640, 404), scale: 0.0505512 },
+		{ what: 'a stamp, dwarfed by its square', intrinsic: Extent.of(330, 390), scale: 0.0251968 },
 	] as const;
 
-	it.each(cases)(
-		'brings $what to nine tenths of the square along its longest side',
-		({ intrinsic, scale }) => {
-			const cellSide = 720;
-			const fitting = fittingMagnification(intrinsic, scale, cellSide);
-			const drawn = Extent.scaled(intrinsic, imageFactor(intrinsic, scale, cellSide, 1, fitting));
+	/** The rule itself: `min(physical length, PICKED_FILL of the square)`. */
+	it.each(cases)('brings $what to the smaller of its physical size and the square', ({ intrinsic, scale }) => {
+		const picked = fittingMagnification(intrinsic, scale, CELL_SIDE);
 
-			expect(Math.max(drawn.width, drawn.height)).toBeCloseTo(cellSide * PICKED_FILL, 6);
-			expect(drawn.width).toBeLessThanOrEqual(cellSide * PICKED_FILL + 1e-6);
-			expect(drawn.height).toBeLessThanOrEqual(cellSide * PICKED_FILL + 1e-6);
-		},
-	);
+		expect(longestSideAt(intrinsic, scale, picked)).toBeCloseTo(
+			Math.min(longestSideAt(intrinsic, scale, 1), CELL_SIDE * PICKED_FILL),
+			6,
+		);
+	});
 
-	it('enlarges the grid for a small article and shrinks it for an oversized one', () => {
-		// A stamp is dwarfed by the square, so picking it magnifies everything.
-		expect(fittingMagnification(Extent.of(330, 390), 0.0251968, 720)).toBeGreaterThan(1);
-		// A door overflows it, so picking it pulls everything down.
-		expect(fittingMagnification(Extent.of(520, 1272), 0.6032707, 720)).toBeLessThan(1);
+	it('never magnifies past physical size', () => {
+		for (const { intrinsic, scale } of cases) {
+			expect(fittingMagnification(intrinsic, scale, CELL_SIDE)).toBeLessThanOrEqual(1);
+		}
+	});
+
+	it('returns exactly 1 for an article that already fits, and less for one that does not', () => {
+		// Picking something that fits is a return to physical size.
+		expect(fittingMagnification(Extent.of(640, 404), 0.0505512, CELL_SIDE)).toBe(1);
+		expect(fittingMagnification(Extent.of(330, 390), 0.0251968, CELL_SIDE)).toBe(1);
+		// Picking something oversized pulls the whole grid down.
+		expect(fittingMagnification(Extent.of(520, 1272), 0.6032707, CELL_SIDE)).toBeLessThan(1);
+	});
+
+	it('brings an oversized article exactly inside its square', () => {
+		const intrinsic = Extent.of(520, 1272);
+		const picked = fittingMagnification(intrinsic, 0.6032707, CELL_SIDE);
+
+		expect(longestSideAt(intrinsic, 0.6032707, picked)).toBeCloseTo(CELL_SIDE * PICKED_FILL, 6);
+		expect(longestSideAt(intrinsic, 0.6032707, picked)).toBeLessThanOrEqual(CELL_SIDE);
 	});
 
 	it('keeps every article in proportion, whichever one is picked', () => {
