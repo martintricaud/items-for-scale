@@ -169,8 +169,8 @@ export const articles: readonly Article[] = [
 	{ id: 'crossbow', label: 'Crossbow', imageUrl: 'articles/crossbow.webp', trueTenthScale: 0.2402700 },
 	// 1.8 m wide, 217 px intrinsic
 	{ id: 'beach-umbrella', label: 'Beach umbrella', imageUrl: 'articles/beach-umbrella.webp', trueTenthScale: 3.1350920 },
-	// 3.5 m wide, 1400 px intrinsic
-	{ id: 'forklift', label: 'Forklift', imageUrl: 'articles/forklift.webp', trueTenthScale: 0.9448819 },
-	// 6 m wide, 1400 px intrinsic
-	{ id: 'traction-engine', label: 'Traction engine', imageUrl: 'articles/traction-engine.webp', trueTenthScale: 1.6197975 },
+	// 3.9 m wide, 1400 px intrinsic
+	{ id: 'forklift', label: 'Forklift', imageUrl: 'articles/forklift.webp', trueTenthScale: 1.0528684 },
+	// 5.7 m wide, 1400 px intrinsic
+	{ id: 'traction-engine', label: 'Traction engine', imageUrl: 'articles/traction-engine.webp', trueTenthScale: 1.5388076 },
 ];
