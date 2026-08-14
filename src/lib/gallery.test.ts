@@ -23,7 +23,7 @@ const VIEWPORTS = [
 	Extent.of(360, 640),
 ] as const;
 
-const COUNTS = [3, 7, 12, 40] as const;
+const COUNTS = [3, 7, 12, 40, 63, 100] as const;
 
 const GAP = 16;
 const GUTTER = 24;
