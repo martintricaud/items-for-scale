@@ -120,5 +120,21 @@ Nothing else needs to change. The intrinsic size is read from the loaded image, 
 photographs at any resolution and any aspect ratio work, and an entry whose image
 has not loaded renders as an empty square rather than breaking the grid.
 
-The twelve illustrations shipped here are drawn to their objects' real proportions
-and stand in for photographs.
+## The shipped images
+
+The sixty objects here are photographs from Wikimedia Commons, every one public
+domain or CC0, so none carries an attribution requirement or a share-alike
+condition. They are credited anyway in `public/articles/CREDITS.md`.
+
+Each was cropped to its alpha bounding box before `trueTenthScale` was computed.
+That step is what makes the scale honest: once the transparent margin is gone, the
+image's width *is* the object's width, and no separate record of how much padding
+surrounded the object is needed. They are re-encoded as WebP because a 1400px PNG
+carrying an alpha channel runs to megabytes, which is not something to commit sixty
+times over.
+
+The sizes are nominal for a representative example of each object, not measurements
+of the particular specimen photographed. Where a published specification exists, it
+was used: a compact disc is 120 mm, a bank card 85.6 mm, an AM4 processor 40 mm.
+Elsewhere the figure is a reasonable size for the object, so the caption should be
+read as "an object of this kind is about this big".

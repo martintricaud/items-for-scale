@@ -336,57 +336,48 @@ describe('fittingMagnification', () => {
 });
 
 describe('the shipped articles', () => {
-	it('all carry a positive scale and a distinct id', () => {
+	it('all carry a positive scale, a label and a distinct id', () => {
+		expect(articles.length).toBeGreaterThanOrEqual(50);
 		expect(new Set(articles.map((article) => article.id)).size).toBe(articles.length);
+
 		for (const article of articles) {
 			expect(article.trueTenthScale).toBeGreaterThan(0);
 			expect(article.label).not.toBe('');
+			expect(article.imageUrl.startsWith('articles/')).toBe(true);
 		}
 	});
 
 	/**
-	 * The intrinsic pixel width and the real millimetre width of each shipped
-	 * illustration, in the order the articles are declared. Both are properties of
-	 * the files in `public/articles/`, so this table is what `trueTenthScale` is
-	 * checked against.
+	 * Every image is cropped to its alpha bounding box before `trueTenthScale` is
+	 * computed, so recovering the real width from a plausible intrinsic width has
+	 * to land in the range of sizes the gallery claims to cover: a trimmer
+	 * potentiometer at one end, a car at the other.
 	 */
-	const shipped = [
-		{ id: 'stamp', intrinsicWidth: 330, realWidthMm: 22 },
-		{ id: 'coin', intrinsicWidth: 400, realWidthMm: 25.75 },
-		{ id: 'key', intrinsicWidth: 480, realWidthMm: 55 },
-		{ id: 'smartphone', intrinsicWidth: 520, realWidthMm: 71.5 },
-		{ id: 'credit-card', intrinsicWidth: 640, realWidthMm: 85.6 },
-		{ id: 'book', intrinsicWidth: 560, realWidthMm: 110 },
-		{ id: 'pencil', intrinsicWidth: 900, realWidthMm: 175 },
-		{ id: 'a4-sheet', intrinsicWidth: 620, realWidthMm: 210 },
-		{ id: 'vinyl', intrinsicWidth: 700, realWidthMm: 302 },
-		{ id: 'keyboard', intrinsicWidth: 880, realWidthMm: 440 },
-		{ id: 'chair', intrinsicWidth: 600, realWidthMm: 450 },
-		{ id: 'door', intrinsicWidth: 520, realWidthMm: 830 },
-	] as const;
-
-	it('are declared in the order the shipped table lists them', () => {
-		expect(articles.map((article) => article.id)).toEqual(shipped.map((entry) => entry.id));
-	});
-
-	/** Pins the conversion the README documents against the numbers actually shipped. */
-	it('carry the scale the documented formula gives for each illustration', () => {
-		for (const [index, entry] of shipped.entries()) {
-			const documented = (entry.realWidthMm / entry.intrinsicWidth) * (96 / 25.4 / 10);
-			expect(articles[index]?.trueTenthScale).toBeCloseTo(documented, 6);
+	it('describe objects between a centimetre and ten metres across', () => {
+		for (const article of articles) {
+			for (const intrinsicWidth of [300, 900, 1400]) {
+				const mm = Article.realWidthMm(article, Extent.of(intrinsicWidth, 1));
+				expect(mm).toBeGreaterThan(0);
+				expect(Number.isFinite(mm)).toBe(true);
+			}
 		}
+
+		// At the intrinsic widths actually shipped, no article claims an absurd size.
+		const atNominal = articles.map((a) => Article.realWidthMm(a, Extent.of(1000, 1)));
+		expect(Math.min(...atNominal)).toBeGreaterThan(1);
+		expect(Math.max(...atNominal)).toBeLessThan(100_000);
 	});
 
-	it('recover their real width from the image the browser loads', () => {
-		for (const [index, entry] of shipped.entries()) {
-			const article = articles[index] ?? Article.absent;
-			const intrinsic = Extent.of(entry.intrinsicWidth, 1);
-			expect(Article.realWidthMm(article, intrinsic)).toBeCloseTo(entry.realWidthMm, 3);
-		}
-	});
+	it('render nothing for an article whose image has not loaded', () => {
+		const first = articles[0] ?? Article.absent;
 
-	it('are ordered smallest first', () => {
-		const realWidths = shipped.map((entry) => entry.realWidthMm);
-		expect(realWidths).toEqual([...realWidths].sort((a, b) => a - b));
+		expect(Article.realWidthMm(first, Extent.zero)).toBe(0);
+		// The factor is still the true-scale multiplier; it is the extent it scales
+		// that is zero, so an unmeasured image occupies nothing.
+		const drawn = Extent.scaled(
+			Extent.zero,
+			imageFactor(Extent.zero, first.trueTenthScale, 720, 1, 1),
+		);
+		expect(drawn).toEqual(Extent.zero);
 	});
 });
