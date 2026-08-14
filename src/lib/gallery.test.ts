@@ -329,6 +329,29 @@ describe('fittingMagnification', () => {
 		expect(doorByStamp / stampByStamp).toBeCloseTo(830 / 22, 3);
 	});
 
+	/**
+	 * The property a reader would state: picking an article never hands back a
+	 * clipped one, whether the pick enters true-to-scale mode from the grid or is
+	 * made once already there.
+	 */
+	it('never leaves a picked article clipped, for any shipped article', () => {
+		for (const cellSide of [720, 312, 1152]) {
+			for (const article of articles) {
+				// Intrinsic sizes across the range the shipped files actually span.
+				for (const intrinsic of [Extent.of(1400, 700), Extent.of(300, 1200), Extent.of(880, 880)]) {
+					const picked = fittingMagnification(intrinsic, article.trueTenthScale, cellSide);
+					const drawn = Extent.scaled(
+						intrinsic,
+						imageFactor(intrinsic, article.trueTenthScale, cellSide, 1, picked),
+					);
+
+					expect(drawn.width).toBeLessThanOrEqual(cellSide + 1e-6);
+					expect(drawn.height).toBeLessThanOrEqual(cellSide + 1e-6);
+				}
+			}
+		}
+	});
+
 	it('reports no magnification when the intrinsic size or the scale is missing', () => {
 		expect(fittingMagnification(Extent.zero, 0.05, 720)).toBe(Number.POSITIVE_INFINITY);
 		expect(fittingMagnification(Extent.of(640, 404), 0, 720)).toBe(Number.POSITIVE_INFINITY);

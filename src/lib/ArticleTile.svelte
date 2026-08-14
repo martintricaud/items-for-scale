@@ -16,17 +16,21 @@
 	let {
 		article,
 		cellSide,
+		focusedCellSide,
 		progress,
 		magnification,
 		engaged,
 		onpick,
 	}: {
 		article: Article;
+		/** The square's side right now, which is mid-transition for most of a transition. */
 		cellSide: number;
+		/** The square's side once true to scale, which is what a pick is measured against. */
+		focusedCellSide: number;
 		progress: number;
 		magnification: number;
 		engaged: boolean;
-		/** Receives the magnification at which this article would exactly fill its square. */
+		/** Receives the magnification this article would need to fit its square. */
 		onpick: (fitting: number) => void;
 	} = $props();
 
@@ -41,7 +45,14 @@
 			imageFactor(intrinsic, article.trueTenthScale, cellSide, progress, magnification),
 		),
 	);
-	const fitting = $derived(fittingMagnification(intrinsic, article.trueTenthScale, cellSide));
+	/**
+	 * Measured against the focused square rather than the square as it stands now.
+	 * A pick made while browsing has to answer "how will this sit once the squares
+	 * have grown", and the browsing square is a third of that size.
+	 */
+	const fitting = $derived(
+		fittingMagnification(intrinsic, article.trueTenthScale, focusedCellSide),
+	);
 	const realWidth = $derived(Article.realWidthMm(article, intrinsic));
 
 	const drawnTop = $derived(imageTop(drawn.height, cellSide, progress));

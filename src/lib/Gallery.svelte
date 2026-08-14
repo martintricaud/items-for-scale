@@ -59,7 +59,7 @@
 
 	const transition = $derived({ duration: reducedMotion.current ? 0 : TRANSITION_MS });
 
-	async function engageArticle(index: number): Promise<void> {
+	async function engageArticle(index: number, fitting: number): Promise<void> {
 		if (scroller === undefined) return;
 
 		// Already true to scale: the tiles are not resizing, so the browser's own
@@ -78,12 +78,20 @@
 		focus = Focus.engagedAt(index);
 		focusedAnchor = focusedLayout.centeredOffset;
 		steering = true;
-		// Arriving from the grid always arrives at physical size. Instant, because
-		// at progress 0 the magnification has no effect on anything drawn.
-		void magnification.set(1, { duration: 0 });
+		// Arriving from the grid obeys the same rule as a pick made once there: the
+		// article arrives at its physical size unless that overflows the square, in
+		// which case it arrives filling the square. Arriving at physical size
+		// unconditionally is what used to deliver a clipped article to a reader who
+		// had not asked to zoom into anything. Instant, because at progress 0 the
+		// magnification has no effect on anything drawn.
+		void magnification.set(reachable(fitting), { duration: 0 });
 		await progress.set(1, transition);
 		steering = false;
 	}
+
+	/** Falls back to physical size when the image has not reported its size yet. */
+	const reachable = (fitting: number): number =>
+		Number.isFinite(fitting) && fitting > 0 ? fitting : 1;
 
 	async function releaseFocus(): Promise<void> {
 		if (scroller === undefined || !focus.engaged) return;
@@ -108,14 +116,14 @@
 	 */
 	function pickArticle(index: number, fitting: number): void {
 		if (!focus.engaged) {
-			void engageArticle(index);
+			void engageArticle(index, fitting);
 			return;
 		}
 
 		// Infinite when the image has not reported its intrinsic size, and there is
 		// no size to scale it to until it does.
 		if (Number.isFinite(fitting) && fitting > 0) void magnification.set(fitting, transition);
-		if (focus.index !== index) void engageArticle(index);
+		if (focus.index !== index) void engageArticle(index, fitting);
 	}
 
 	function handleKey(event: KeyboardEvent): void {
@@ -194,6 +202,7 @@
 			<ArticleTile
 				{article}
 				cellSide={layout.cellSide}
+				focusedCellSide={focusedLayout.cellSide}
 				progress={progress.current}
 				magnification={magnification.current}
 				engaged={focus.engaged && focus.index === index}
