@@ -10,7 +10,7 @@
 
 <script lang="ts">
 	import { Article } from './articles';
-	import { fittingMagnification, imageFactor } from './gallery';
+	import { fittingMagnification, imageFactor, imageTop } from './gallery';
 	import { Extent } from './geometry';
 
 	let {
@@ -44,17 +44,7 @@
 	const fitting = $derived(fittingMagnification(intrinsic, article.trueTenthScale, cellSide));
 	const realWidth = $derived(Article.realWidthMm(article, intrinsic));
 
-	/**
-	 * The image's top edge inside its square: centred while browsing, standing on
-	 * the square's bottom edge at full progress.
-	 *
-	 * This is set explicitly rather than left to grid alignment, because grid
-	 * `place-items: center` falls back to top alignment for an item taller than
-	 * its cell, which is exactly the case true-to-scale mode creates. An image
-	 * taller than its square gets a negative top and is clipped along the top edge
-	 * only, so the object still meets the bottom edge.
-	 */
-	const drawnTop = $derived(((cellSide - drawn.height) * (1 + progress)) / 2);
+	const drawnTop = $derived(imageTop(drawn.height, cellSide, progress));
 </script>
 
 <button

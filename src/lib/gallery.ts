@@ -36,6 +36,16 @@ const TILE_INSET = 0.09;
 const PICKED_FILL = 0.9;
 
 /**
+ * The gap kept between an article and the bottom of its square in true-to-scale
+ * mode, as a fraction of the square's side.
+ *
+ * It is half the room `PICKED_FILL` leaves over, so a picked article sits evenly
+ * between the bottom gap and the top of its square while every smaller article
+ * still stands on the same line.
+ */
+const GROUND_INSET = (1 - PICKED_FILL) / 2;
+
+/**
  * Which article the gallery is focused on, and whether that focus is engaged.
  *
  * `index` survives disengagement so the exit animation keeps centring on the
@@ -169,6 +179,25 @@ export const imageFactor = (
 	lerped(
 		Extent.containFactor(intrinsic, Extent.square(cellSide * (1 - 2 * TILE_INSET))),
 		trueTenthScale * 10 * magnification,
+		progress,
+	);
+
+/**
+ * The image's top edge inside its square.
+ *
+ * Browsing centres it. True to scale, it stands on a line `GROUND_INSET` above
+ * the square's bottom edge, the way an object stands on a shelf rather than
+ * flush against the floor. An image taller than its square gets a negative top
+ * and is clipped along the top edge only, so it still meets that line.
+ *
+ * This is computed rather than left to CSS alignment, because grid
+ * `place-items: center` falls back to top alignment for an item taller than its
+ * cell, which is exactly the case true-to-scale mode creates.
+ */
+export const imageTop = (drawnHeight: number, cellSide: number, progress: number): number =>
+	lerped(
+		(cellSide - drawnHeight) / 2,
+		cellSide * (1 - GROUND_INSET) - drawnHeight,
 		progress,
 	);
 

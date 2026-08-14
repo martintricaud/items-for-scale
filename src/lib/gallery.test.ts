@@ -9,6 +9,7 @@ import {
 	focusedCellSide,
 	galleryLayout,
 	imageFactor,
+	imageTop,
 	scrollSlack,
 } from './gallery';
 import { CSS_PIXELS_PER_MM, Extent, Offset } from './geometry';
@@ -216,6 +217,40 @@ describe('imageFactor', () => {
 
 	it('draws nothing for an image whose intrinsic size is not known yet', () => {
 		expect(imageFactor(Extent.zero, 0.05, 720, 0, 1)).toBe(0);
+	});
+});
+
+describe('imageTop', () => {
+	const CELL_SIDE = 720;
+	const GROUND_INSET = (1 - 0.9) / 2;
+	const shelf = CELL_SIDE * (1 - GROUND_INSET);
+
+	it('centres the image in its square while browsing', () => {
+		expect(imageTop(200, CELL_SIDE, 0)).toBeCloseTo((CELL_SIDE - 200) / 2, 9);
+	});
+
+	it('stands the image on the shelf, clear of the bottom edge, at full progress', () => {
+		const top = imageTop(200, CELL_SIDE, 1);
+
+		expect(top + 200).toBeCloseTo(shelf, 9);
+		expect(CELL_SIDE - (top + 200)).toBeCloseTo(CELL_SIDE * GROUND_INSET, 9);
+		expect(top + 200).toBeLessThan(CELL_SIDE);
+	});
+
+	it('stands an image taller than its square on the same line, clipping only the top', () => {
+		const tall = 3000;
+		const top = imageTop(tall, CELL_SIDE, 1);
+
+		expect(top).toBeLessThan(0);
+		expect(top + tall).toBeCloseTo(shelf, 9);
+	});
+
+	it('sits a picked article evenly between the shelf and the top of its square', () => {
+		// A picked article is PICKED_FILL of the square along its longest side.
+		const picked = CELL_SIDE * 0.9;
+		const top = imageTop(picked, CELL_SIDE, 1);
+
+		expect(top).toBeCloseTo(CELL_SIDE - top - picked, 9);
 	});
 });
 
