@@ -1,4 +1,4 @@
-# Grand Magasin
+# ITEMS FOR S(C)ALE
 
 A grid of everyday objects. Click one and the grid resizes every object to its real
 physical size, so a postage stamp stays a thumbnail while a door runs several

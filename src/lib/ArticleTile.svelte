@@ -95,9 +95,15 @@
 		bind:naturalHeight
 	/>
 
-	<span class="caption" style:opacity={progress}>
-		<span>{article.label}</span>
-		<span class="measure">{formattedExtent(realExtent)}</span>
+	<!-- The name always shows; the dimensions fade in as the article reaches true scale. -->
+	<span class="caption">
+		<span class="name">{article.label}</span>
+		<!-- Out of the layout while fully hidden, so it takes no room from the name. -->
+		<span
+			class="measure"
+			style:opacity={progress}
+			style:display={progress > 0 ? undefined : 'none'}>{formattedExtent(realExtent)}</span
+		>
 	</span>
 </button>
 
@@ -114,7 +120,6 @@
 		min-block-size: 0;
 		padding: 0;
 		border: none;
-		border-radius: 3px;
 		/* Clips any image whose true-to-scale size overflows the square. */
 		overflow: hidden;
 		background: var(--tile-surface);
@@ -122,6 +127,20 @@
 		/* `none` while the gallery is drawing its own hand, otherwise the browser's. */
 		cursor: var(--tile-cursor, pointer);
 		transition: background-color 240ms ease;
+	}
+
+	/*
+	 * The 1px edge is a layer over the whole square, not a border, so the square's
+	 * inner size stays the cell side. It comes after the image and the caption in
+	 * the markup, so it is painted over both and stays visible where they touch
+	 * the edge.
+	 */
+	.tile::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border: 1px solid var(--rule);
+		pointer-events: none;
 	}
 
 	.tile:hover,
@@ -134,8 +153,13 @@
 		outline-offset: 2px;
 	}
 
+	/* The picked object stands directly on the page. Keyboard focus still shows its ring. */
 	.tile.engaged {
-		background: var(--tile-surface-raised);
+		background: none;
+	}
+
+	.tile.engaged::after {
+		content: none;
 	}
 
 	/*
@@ -160,20 +184,34 @@
 		inset-block-start: 0;
 		display: flex;
 		justify-content: space-between;
+		align-items: start;
 		gap: 1rem;
-		padding: 0.6rem 0.75rem;
-		font-size: 0.75rem;
-		letter-spacing: 0.02em;
-		/* Carries the caption over a dark object, which the removed gradient band
-		   used to do, without laying a shape across the top of the square. */
-		text-shadow:
-			0 0 3px var(--page),
-			0 0 7px var(--page);
+		font-family: 'VT323', ui-monospace, monospace;
+		font-size: 1.25rem;
+		line-height: 1;
+		/* The tile is a button, which centres its text. */
+		text-align: start;
+		white-space: nowrap;
 		pointer-events: none;
 	}
 
+	/* Each string sits on its own patch of page colour, so it stays legible over a
+	   dark object without covering the whole top of the square. */
+	.caption > span {
+		padding: 0.15rem 0.35rem;
+		border: 1px solid var(--rule);
+		background: var(--page);
+	}
+
+	/* One line always; a name longer than its square ends in an ellipsis. */
+	.name {
+		min-inline-size: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
 	.measure {
-		font-variant-numeric: tabular-nums;
+		flex-shrink: 0;
 		color: var(--ink-muted);
 	}
 

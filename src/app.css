@@ -5,6 +5,7 @@
 	--rule: #d8cfc0;
 	--tile-surface: #efe9df;
 	--tile-surface-raised: #e6ded1;
+	--header-block-size: 3.5rem;
 
 	/* Light only. The photographs are cut out against a light ground and were
 	   chosen to read against one, so a dark theme would invert what they sit on. */

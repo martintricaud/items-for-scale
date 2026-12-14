@@ -26,6 +26,8 @@
 
 	let viewportWidth = $state(0);
 	let viewportHeight = $state(0);
+	/** Grows when the hint wraps under the title; the scroller starts below it. */
+	let headerHeight = $state(0);
 	let scroller: HTMLDivElement | undefined = $state();
 
 	let focus = $state(Focus.released);
@@ -210,13 +212,16 @@
 	}
 </script>
 
-<svelte:window bind:innerWidth={viewportWidth} bind:innerHeight={viewportHeight} onkeydown={handleKey} />
+<svelte:window onkeydown={handleKey} />
 
 <div
 	class="scroller"
 	class:engaged={focus.engaged}
 	class:measuring
 	bind:this={scroller}
+	bind:clientWidth={viewportWidth}
+	bind:clientHeight={viewportHeight}
+	style:inset-block-start={headerHeight > 0 ? `${headerHeight}px` : undefined}
 	onpointerleave={() => (hover = Hover.none)}
 	role="group"
 	aria-label="Objects, ordered by size"
@@ -273,25 +278,27 @@
 	</svg>
 {/if}
 
-<header style:opacity={1 - progress.current} style:pointer-events={focus.engaged ? 'none' : 'auto'}>
-	<h1>Grand Magasin</h1>
+<header bind:offsetHeight={headerHeight} style:--release-progress={progress.current}>
+	<h1>ITEMS FOR S(C)ALE</h1>
 	<p>Pick an object to see it at its real size.</p>
+	<button
+		class="release"
+		type="button"
+		style:pointer-events={focus.engaged ? 'auto' : 'none'}
+		onclick={() => void releaseFocus()}
+		aria-label="Back to the grid"
+		title="Back to the grid"
+	>
+		←
+	</button>
 </header>
-
-<button
-	class="release"
-	type="button"
-	style:opacity={progress.current}
-	style:pointer-events={focus.engaged ? 'auto' : 'none'}
-	onclick={() => void releaseFocus()}
->
-	Back to the grid
-</button>
 
 <style>
 	.scroller {
 		position: fixed;
-		inset: 0;
+		/* Below the header, so the layout measures only the area the tiles can use.
+		   The markup replaces this top edge with the header's measured height. */
+		inset: var(--header-block-size) 0 0 0;
 		overflow: auto;
 		overscroll-behavior: contain;
 		/* Panning stays with the container; pinching is handled in script. */
@@ -324,37 +331,82 @@
 	header {
 		position: fixed;
 		inset-block-start: 0;
-		inset-inline-start: 0;
-		padding: 1.5rem;
-		transition: opacity 160ms ease;
+		inset-inline: 0;
+		min-block-size: var(--header-block-size);
+		z-index: 1;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		align-content: center;
+		row-gap: 0.4rem;
+		/*
+		 * The back button grows from nothing to a square as the zoom runs, and
+		 * `--release-room` is the room it takes from the hint's line: from the
+		 * plain 1.5rem margin to the button's width plus a 0.5rem gap.
+		 */
+		--release-room: calc(
+			(var(--header-block-size) + 0.5rem - 1.5rem) * var(--release-progress, 0)
+		);
+		padding-block: 0.75rem;
+		padding-inline: 1.5rem calc(1.5rem + var(--release-room));
+		border-block-end: 1px solid var(--rule);
+		background: var(--page);
 	}
 
 	h1 {
 		margin: 0;
-		font-size: 1rem;
-		font-weight: 600;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
+		font-family: 'Coral Pixels', ui-monospace, monospace;
+		font-size: 1.5rem;
+		font-weight: 400;
+		line-height: 1;
+	}
+
+	/*
+	 * Fills the rest of the title's line, which pushes the hint to the right edge.
+	 * When the hint does not fit beside the title, it wraps to the start of the
+	 * next line, under the title, and this filler stays behind on the first line.
+	 * Its minimum shrinks by exactly the room the button takes, so the hint wraps
+	 * at the same window width in both modes and the header never changes height
+	 * during a zoom, which would resize the grid area mid-transition.
+	 */
+	header::after {
+		content: '';
+		order: 1;
+		flex: 1 0 calc(var(--header-block-size) + 0.5rem - var(--release-room));
 	}
 
 	p {
-		margin: 0.35rem 0 0;
-		font-size: 0.8rem;
+		order: 2;
+		margin: 0;
+		font-size: 1rem;
 		color: var(--ink-muted);
 	}
 
+	/* At the header's right end and as tall as the header, so the whole corner is
+	   clickable and not only the arrow glyph. Its width goes from 0 when browsing
+	   to a square when zoomed, and the arrow is clipped while it grows. */
 	.release {
-		position: fixed;
-		inset-block-start: 1.5rem;
-		inset-inline-start: 1.5rem;
-		padding: 0.5rem 0.9rem;
-		border: 1px solid var(--rule);
-		border-radius: 999px;
-		background: var(--page);
+		position: absolute;
+		inset-block: 0;
+		inset-inline-end: 0;
+		display: grid;
+		place-items: center;
+		inline-size: calc(var(--header-block-size) * var(--release-progress, 0));
+		overflow: hidden;
+		padding: 0;
+		border: none;
+		background: none;
 		color: inherit;
-		font: inherit;
-		font-size: 0.8rem;
+		font-family: 'Press Start 2P', ui-monospace, monospace;
+		font-size: 1rem;
+		line-height: 1;
+		/* Press Start 2P draws "←" 0.22em above the middle of its line box (measured
+		   from the rendered pixels). Top padding of twice that moves the centred
+		   content down by 0.22em, without moving the clickable area. */
+		padding-block-start: 0.44em;
 		cursor: pointer;
+		-webkit-user-select: none;
+		user-select: none;
 	}
 
 	.release:hover {
